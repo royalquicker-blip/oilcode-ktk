@@ -1,0 +1,228 @@
+include:
+  - template: Security/Secret-Detection.gitlab-ci.yml
+
+stages:
+  - quality
+  - test
+  - package
+  - validate
+  - deploy
+
+default:
+  interruptible: true
+  tags:
+    - test
+
+variables:
+  # GitLab supplies these values automatically when its Container Registry is
+  # enabled. Project-level variables can override them when the registry is
+  # exposed through a separate domain.
+  REGISTRY: "$CI_REGISTRY"
+  REGISTRY_USERNAME: "$CI_REGISTRY_USER"
+  REGISTRY_PASSWORD: "$CI_REGISTRY_PASSWORD"
+  GITOPS_REPOSITORY_URL: "https://github.com/royalquicker-blip/oilcode-gitops.git"
+
+backend:quality:
+  stage: quality
+  image: python:3.12.11-slim
+  cache:
+    key:
+      files:
+        - backend/pyproject.toml
+    paths:
+      - .cache/pip
+  variables:
+    PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  before_script:
+    - pip install -e "backend[dev]"
+  script:
+    - ruff check backend
+    - ruff format --check backend
+
+web:quality:
+  stage: quality
+  image: node:22.18.0-alpine
+  cache:
+    key:
+      files:
+        - web/pnpm-lock.yaml
+    paths:
+      - web/.pnpm-store
+  before_script:
+    - corepack enable
+    - cd web
+    - pnpm config set store-dir .pnpm-store
+    - pnpm install --frozen-lockfile
+  script:
+    - pnpm lint
+    - pnpm exec tsc -b
+
+backend:test:
+  stage: test
+  image: python:3.12.11-slim
+  before_script:
+    - pip install -e "backend[dev]"
+  script:
+    - pytest backend --junitxml=backend-junit.xml
+  artifacts:
+    when: always
+    reports:
+      junit: backend-junit.xml
+
+web:test:
+  stage: test
+  image: node:22.18.0-alpine
+  before_script:
+    - corepack enable
+    - cd web
+    - pnpm install --frozen-lockfile
+  script:
+    - pnpm test -- --run --reporter=junit --outputFile=web-junit.xml
+    - pnpm build
+  artifacts:
+    when: always
+    paths:
+      - web/dist/
+    reports:
+      junit: web/web-junit.xml
+
+images:build:
+  stage: package
+  tags:
+    - build
+  image: docker:27
+  variables:
+    DOCKER_DRIVER: overlay2
+    DOCKER_TLS_CERTDIR: ""
+  parallel:
+    matrix:
+      - IMAGE_NAME: api
+        BUILD_CONTEXT: backend
+        APP_MODULE: oilcode.api_app:app
+      - IMAGE_NAME: sim-engine
+        BUILD_CONTEXT: backend
+        APP_MODULE: oilcode.sim_app:app
+      - IMAGE_NAME: assessor
+        BUILD_CONTEXT: backend
+        APP_MODULE: oilcode.assessor_app:app
+      - IMAGE_NAME: web
+        BUILD_CONTEXT: web
+        APP_MODULE: unused
+  before_script:
+    - docker info
+    - 'test -n "$REGISTRY" || { echo "REGISTRY is empty: expected registry host without https://"; exit 1; }'
+    - 'case "$REGISTRY" in *://*) echo "REGISTRY must not contain a URL scheme"; exit 1;; esac'
+    - 'test -n "$REGISTRY_USERNAME" || { echo "REGISTRY_USERNAME is empty"; exit 1; }'
+    - 'test -n "$REGISTRY_PASSWORD" || { echo "REGISTRY_PASSWORD is empty"; exit 1; }'
+    - REGISTRY="${REGISTRY%/}"
+    - IMAGE_PREFIX="$REGISTRY/$CI_PROJECT_PATH"
+    - echo "$REGISTRY_PASSWORD" | docker login "$REGISTRY" --username "$REGISTRY_USERNAME" --password-stdin
+  script:
+    - IMAGE_TAG="$IMAGE_PREFIX/$IMAGE_NAME:$CI_COMMIT_SHA"
+    - docker build --pull --platform linux/amd64 --build-arg APP_MODULE="$APP_MODULE" --tag "$IMAGE_TAG" "$BUILD_CONTEXT"
+    - docker push "$IMAGE_TAG"
+  rules:
+    - if: '$CI_COMMIT_BRANCH'
+
+images:scan:
+  stage: validate
+  tags:
+    - build
+  image:
+    name: aquasec/trivy:0.58.2
+    entrypoint: [""]
+  parallel:
+    matrix:
+      - IMAGE_NAME: [api, sim-engine, assessor, web]
+  before_script:
+    - 'test -n "$REGISTRY" || { echo "REGISTRY is empty"; exit 1; }'
+    - 'test -n "$REGISTRY_USERNAME" || { echo "REGISTRY_USERNAME is empty"; exit 1; }'
+    - 'test -n "$REGISTRY_PASSWORD" || { echo "REGISTRY_PASSWORD is empty"; exit 1; }'
+    - REGISTRY="${REGISTRY%/}"
+    - IMAGE_PREFIX="$REGISTRY/$CI_PROJECT_PATH"
+  script:
+    - >-
+      trivy image
+      --username "$REGISTRY_USERNAME"
+      --password "$REGISTRY_PASSWORD"
+      --ignore-unfixed
+      --exit-code 1
+      --severity HIGH,CRITICAL
+      "$IMAGE_PREFIX/$IMAGE_NAME:$CI_COMMIT_SHA"
+  rules:
+    - if: '$CI_COMMIT_BRANCH'
+
+images:runtime-smoke:
+  stage: validate
+  tags:
+    - build
+  image: docker:27
+  variables:
+    DOCKER_DRIVER: overlay2
+    DOCKER_TLS_CERTDIR: ""
+  parallel:
+    matrix:
+      - RUNTIME_NAME: api
+        APP_MODULE: oilcode.api_app:app
+      - RUNTIME_NAME: session-orchestrator
+        APP_MODULE: oilcode.orchestrator_app:app
+      - RUNTIME_NAME: ai-orchestrator
+        APP_MODULE: oilcode.ai_app:app
+  before_script:
+    - docker info
+    - 'test -n "$REGISTRY" || { echo "REGISTRY is empty"; exit 1; }'
+    - 'test -n "$REGISTRY_USERNAME" || { echo "REGISTRY_USERNAME is empty"; exit 1; }'
+    - 'test -n "$REGISTRY_PASSWORD" || { echo "REGISTRY_PASSWORD is empty"; exit 1; }'
+    - REGISTRY="${REGISTRY%/}"
+    - IMAGE_PREFIX="$REGISTRY/$CI_PROJECT_PATH"
+    - echo "$REGISTRY_PASSWORD" | docker login "$REGISTRY" --username "$REGISTRY_USERNAME" --password-stdin
+  script:
+    - CONTAINER_NAME="oilcode-${RUNTIME_NAME}-${CI_JOB_ID}"
+    - 'trap ''docker logs "$CONTAINER_NAME" 2>/dev/null || true; docker rm --force "$CONTAINER_NAME" 2>/dev/null || true'' EXIT'
+    - >-
+      docker run --detach
+      --name "$CONTAINER_NAME"
+      --env APP_ENV=development
+      --env DATABASE_URL=memory://
+      --env REDIS_URL=memory://
+      --env APP_MODULE="$APP_MODULE"
+      "$IMAGE_PREFIX/api:$CI_COMMIT_SHA"
+    - |
+      for attempt in 1 2 3 4 5 6 7 8 9 10; do
+        if docker exec "$CONTAINER_NAME" python -c \
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2).read()"; then
+          exit 0
+        fi
+        sleep 2
+      done
+      exit 1
+  rules:
+    - if: '$CI_COMMIT_BRANCH'
+
+gitops:deploy-production:
+  stage: deploy
+  tags:
+    - deploy
+  image: python:3.12-alpine
+  resource_group: oilcode-production-deployment
+  before_script:
+    - apk add --no-cache git
+    - 'test -n "$REGISTRY" || { echo "REGISTRY is empty"; exit 1; }'
+    - REGISTRY="${REGISTRY%/}"
+    - IMAGE_PREFIX="$REGISTRY/$CI_PROJECT_PATH"
+  script:
+    - 'test -n "$GITOPS_TOKEN" || { echo "GITOPS_TOKEN is empty"; exit 1; }'
+    - >-
+      git config --global credential.helper
+      '!f() { echo "username=oauth2"; echo "password=$GITOPS_TOKEN"; }; f'
+    - git clone --branch master --single-branch "$GITOPS_REPOSITORY_URL" gitops
+    - cd gitops
+    - python "$CI_PROJECT_DIR/scripts/update_image_tags.py" k8s/kustomization.yaml "$IMAGE_PREFIX" "$CI_COMMIT_SHA"
+    - git config user.name "OilCode GitLab CI"
+    - git config user.email "oilcode-ci@users.noreply.gitlab.com"
+    - git add k8s/kustomization.yaml
+    - git diff --cached --quiet && exit 0
+    - 'git commit -m "deploy(production): $CI_COMMIT_SHA"'
+    - git push origin HEAD:master
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'

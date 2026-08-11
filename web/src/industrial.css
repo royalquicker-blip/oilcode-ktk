@@ -1,0 +1,1509 @@
+/*
+ * Restrained operator-station skin.
+ * Corporate blue identifies the product; process colours identify state.
+ */
+:root {
+  color: #e6eaec;
+  background: #111619;
+  --bg: #111619;
+  --panel: #171d20;
+  --panel-2: #20282c;
+  --line: #3b484e;
+  --muted: #93a0a6;
+  --teal: #5fbd8a;
+  --cyan: #65b8d1;
+  --amber: #d9a441;
+  --red: #df6060;
+  --text: #e6eaec;
+  --text-soft: #c3cbcf;
+  --surface: #171d20;
+  --surface-raised: #20282c;
+  --radius-sm: 0.2rem;
+  --radius-md: 0.28rem;
+  --radius-lg: 0.35rem;
+  --shadow-panel: none;
+  --control-height: 2.55rem;
+}
+
+body {
+  background: var(--bg);
+}
+
+.brand-mark {
+  border-color: #5a67d8;
+  border-radius: 0.18rem;
+  background: #171da0;
+  box-shadow: none;
+}
+
+.login-shell {
+  grid-template-columns: minmax(0, 1.1fr) minmax(25rem, 0.9fr);
+}
+
+.login-hero {
+  padding: clamp(2.5rem, 7vw, 7rem);
+  background:
+    linear-gradient(90deg, rgba(16, 6, 159, 0.1), transparent 48%),
+    #141a1e;
+}
+
+.login-hero h1 {
+  max-width: 13ch;
+  margin: 1.25rem 0 0.85rem;
+  font-size: clamp(2.75rem, 5vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.login-capabilities {
+  gap: 0;
+  margin-top: 1.6rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.login-capabilities span {
+  min-width: 9rem;
+  border-left: 0;
+  border-right: 1px solid var(--line);
+  padding: 0.65rem 1rem;
+}
+
+.login-capabilities span:first-child {
+  padding-left: 0;
+}
+
+.login-capabilities strong {
+  color: var(--text);
+}
+
+.login-card {
+  gap: 1rem;
+  border-left-color: var(--line);
+  background: #1b2226;
+}
+
+input,
+select,
+textarea {
+  border-color: #46545b;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  background: #11181c;
+  box-shadow: none;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #70848d;
+  box-shadow: 0 0 0 2px rgba(101, 184, 209, 0.12);
+}
+
+.button {
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+  transition: color 100ms ease, border-color 100ms ease, background 100ms ease;
+}
+
+.button--primary {
+  border-color: #457398;
+  color: #f5f8fa;
+  background: #2d6186;
+  box-shadow: none;
+}
+
+.button--secondary {
+  border-color: #4a5960;
+  color: var(--text);
+  background: #283237;
+}
+
+.button--ghost {
+  color: #b9c2c6;
+}
+
+.button--danger {
+  border-color: #8c4848;
+  color: #ffd4d4;
+  background: #5f2e2e;
+}
+
+@media (hover: hover) {
+  .button:not(:disabled):hover {
+    transform: none;
+  }
+
+  .button--primary:not(:disabled):hover {
+    border-color: #5d88a8;
+    background: #39749e;
+    box-shadow: none;
+  }
+
+  .button--secondary:not(:disabled):hover {
+    border-color: #607078;
+    background: #333e43;
+  }
+
+  .button--ghost:not(:disabled):hover {
+    background: #283136;
+  }
+
+  .button--danger:not(:disabled):hover {
+    background: #753838;
+  }
+}
+
+.eyebrow {
+  color: #83a9b8;
+  letter-spacing: 0.11em;
+}
+
+.topbar {
+  border-bottom-color: #445159;
+  background: #171e22;
+  backdrop-filter: none;
+}
+
+.topbar__workspaces {
+  border-color: #46535a;
+  background: #101619;
+}
+
+.topbar__workspaces .button.is-active {
+  color: #fff;
+  background: #2d6186;
+}
+
+.system-online,
+.status-pill--running {
+  color: #75c99b;
+}
+
+.system-online::before {
+  box-shadow: none;
+}
+
+.ai-system {
+  color: #aeb7c8;
+}
+
+.ai-system::before {
+  border-color: #7684bd;
+  background: #39416c;
+  box-shadow: none;
+}
+
+.console {
+  grid-template-columns: 14rem minmax(0, 1fr);
+}
+
+.session-rail {
+  border-right-color: #3c484e;
+  background: #151c20;
+}
+
+.session {
+  border-radius: var(--radius-sm);
+}
+
+.session.active {
+  border-color: #4f7789;
+  background: #223239;
+}
+
+.hmi {
+  padding: 1rem;
+}
+
+.hmi__header h2 {
+  font-size: 1.25rem;
+}
+
+.status-pill,
+.mode-pill,
+.report-verdict {
+  border-radius: var(--radius-sm);
+  background: transparent;
+  letter-spacing: 0.05em;
+}
+
+.task-brief {
+  margin: 0.75rem 0;
+  border-color: #3f4b50;
+  padding: 0.8rem;
+  background: #171d20;
+}
+
+.task-guide summary {
+  color: #9fc0cc;
+}
+
+.training-hint,
+.command-feedback,
+.operator-conclusion {
+  margin: 0.7rem 0;
+  background: #1a2226;
+  box-shadow: none;
+}
+
+.training-hint {
+  border-color: #456b5a;
+}
+
+.alarm-strip {
+  margin: 0.75rem 0;
+  border-radius: var(--radius-sm);
+  background: #291d1e;
+}
+
+.alarm-strip > strong {
+  background: #b94a4a;
+}
+
+.metrics-grid {
+  gap: 0.45rem;
+}
+
+.metric {
+  gap: 0.25rem;
+  border-color: #404d53;
+  border-top-width: 3px;
+  padding: 0.65rem 0.7rem;
+  background: #181f22;
+}
+
+.metric__label {
+  font-size: 0.67rem;
+}
+
+.metric__value {
+  font-size: 1.2rem;
+}
+
+.process-layout {
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.process-map,
+.trend-card,
+.control-panel,
+.create-session-card,
+.session-table-card,
+.report-card,
+.admin-create-card,
+.user-directory-card,
+.methodologist-summary,
+.methodologist-history,
+.role-choice section {
+  border-color: #414e54;
+  border-radius: var(--radius-md);
+  background: #171d20;
+  box-shadow: none;
+}
+
+.process-map {
+  background:
+    linear-gradient(rgba(148, 164, 171, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 164, 171, 0.045) 1px, transparent 1px),
+    #12181b;
+  background-size: 24px 24px;
+}
+
+.process-map__header,
+.process-caption {
+  background: #1d2529;
+}
+
+.process-connector {
+  box-shadow: none;
+}
+
+.equipment {
+  border-width: 2px;
+  color: #d6dfe3;
+  background: #1c2428;
+  box-shadow: none;
+}
+
+.equipment--run {
+  border-color: #5fbd8a;
+  box-shadow: none;
+}
+
+.equipment--trip {
+  background: #472728;
+  box-shadow: none;
+}
+
+.process-legend .legend-run {
+  box-shadow: none;
+}
+
+.trend-card polyline {
+  stroke-width: 1.8;
+}
+
+.control-panel {
+  gap: 0.75rem;
+  padding: 0.8rem;
+}
+
+.setpoint input {
+  accent-color: #4f91b3;
+}
+
+.ai-copilot,
+.learning-profile,
+.scenario-draft-workbench,
+.ai-explanation {
+  border-color: #46545b;
+  border-radius: var(--radius-md);
+  background: #1a2125;
+  box-shadow: inset 3px 0 0 #4c6f82;
+}
+
+.ai-copilot {
+  display: grid;
+  grid-template-columns: 14rem 20rem minmax(20rem, 1fr);
+  align-items: center;
+  gap: 0.55rem 0.8rem;
+  padding: 0.65rem 0.8rem;
+}
+
+.ai-copilot > header {
+  grid-column: auto;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.ai-copilot > header h3 {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.ai-copilot__warnings,
+.ai-copilot__optimization,
+.ai-copilot__answer {
+  margin-top: 0;
+  border: 1px solid #3d494f;
+  border-radius: var(--radius-sm);
+  padding: 0.7rem;
+  background: #151b1e;
+}
+
+.ai-copilot__warnings p,
+.ai-copilot__optimization p {
+  margin: 0.3rem 0 0;
+  color: var(--text-soft);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.ai-copilot__question {
+  align-self: start;
+  margin-top: 0;
+}
+
+.ai-copilot textarea {
+  min-height: 2.55rem;
+  resize: vertical;
+}
+
+.report-card--detailed {
+  background: #171d20;
+}
+
+.report-kpis,
+.report-section,
+.scenario-plan {
+  background: #151b1e;
+}
+
+.report-section,
+.ai-explanation {
+  border-radius: var(--radius-md);
+}
+
+.score,
+.operator-score {
+  border-radius: 50%;
+}
+
+.target-chips span,
+.ai-explanation__meta span {
+  border-radius: var(--radius-sm);
+}
+
+@media (max-width: 1050px) {
+  .ai-copilot {
+    grid-template-columns: 1fr;
+  }
+
+  .ai-copilot > header {
+    grid-column: 1;
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+@media (max-width: 720px) {
+  .login-capabilities span {
+    min-width: 33%;
+    padding: 0.55rem;
+  }
+
+  .hmi {
+    padding: 0.75rem;
+  }
+}
+
+/*
+ * Operator workspace layout.
+ * The simulator keeps the process, alarms and controls in one working viewport;
+ * explanatory content opens only when the operator requests it.
+ */
+.app-shell {
+  min-height: 100dvh;
+  height: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #101619;
+}
+
+.topbar {
+  height: 4rem;
+  min-height: 4rem;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: 1fr;
+  gap: 1rem;
+  padding: 0.55rem 0.85rem;
+}
+
+.topbar__workspaces {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  min-width: 0;
+}
+
+.topbar__meta {
+  min-width: 0;
+}
+
+.console {
+  height: calc(100dvh - 4rem);
+  min-height: 0;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.session-rail {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.85rem 0.65rem;
+  scrollbar-width: none;
+}
+
+.session-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.session-rail > .eyebrow {
+  margin: 0.25rem 0.35rem 0.6rem;
+}
+
+.rail-training-launch {
+  margin-bottom: 0.65rem;
+}
+
+.session-rail h3 {
+  margin: 0 0.35rem 0.45rem;
+  font-size: 1rem;
+}
+
+.session-rail__hint {
+  margin: 0 0.35rem 0.8rem;
+  color: var(--text-soft);
+  font-size: 0.68rem;
+  line-height: 1.45;
+}
+
+.rail-training-launch label {
+  color: #cbd7dc;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.session-rail__history {
+  display: grid;
+  gap: 0.15rem;
+  margin: 1rem 0.35rem 0.65rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid #354147;
+}
+
+.session-rail__history strong {
+  font-size: 0.72rem;
+}
+
+.session-rail__history span {
+  color: var(--text-soft);
+  font-size: 0.62rem;
+}
+
+.rail-training-launch select {
+  min-height: 2.1rem;
+  padding: 0.45rem 0.55rem;
+}
+
+.session {
+  gap: 0.15rem;
+  margin-bottom: 0.3rem;
+  padding: 0.55rem 0.65rem;
+}
+
+.hmi {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 0.45rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0.7rem 0.8rem 0.75rem;
+}
+
+.hmi__header {
+  min-height: 2.65rem;
+  flex: 0 0 auto;
+  gap: 0.75rem;
+}
+
+.hmi__header .eyebrow {
+  margin-bottom: 0.12rem;
+  font-size: 0.62rem;
+}
+
+.hmi__header h2 {
+  overflow: hidden;
+  font-size: 1.08rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hmi__badges,
+.hmi__tools {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.hmi__tools {
+  margin-right: 0.3rem;
+  border-right: 1px solid var(--line);
+  padding-right: 0.6rem;
+}
+
+.hmi__tools .button {
+  min-height: 2rem;
+  border: 1px solid transparent;
+  padding: 0.35rem 0.55rem;
+}
+
+.hmi__tools .button.is-active {
+  border-color: #4f7789;
+  color: #eaf4f7;
+  background: #223239;
+}
+
+.operator-utility {
+  position: absolute;
+  z-index: 20;
+  top: 3.75rem;
+  right: 0.8rem;
+  bottom: 0.75rem;
+  width: min(27rem, calc(100% - 1.6rem));
+  overflow-y: auto;
+  border: 1px solid #536168;
+  background: #171d20;
+  box-shadow: -12px 0 24px rgba(0, 0, 0, 0.38);
+}
+
+.operator-utility__header {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: 0.65rem 0.8rem;
+  background: #20282c;
+}
+
+.operator-utility .task-brief {
+  display: block;
+  margin: 0;
+  border: 0;
+  padding: 0.9rem;
+}
+
+.operator-utility .task-guide,
+.operator-utility .combat-notice {
+  margin-top: 1rem;
+  border-top: 1px solid var(--line);
+  border-left: 0;
+  padding: 0.9rem 0 0;
+}
+
+.operator-utility .ai-copilot {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  border: 0;
+  padding: 0.9rem;
+  background: transparent;
+  box-shadow: none;
+}
+
+.operator-utility .ai-copilot > header {
+  grid-column: 1;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.operator-utility .ai-copilot > header h3 {
+  font-size: 1rem;
+}
+
+.operator-utility .assistant-suggestions,
+.operator-utility .ai-copilot__question,
+.operator-utility .economy-check,
+.operator-utility .economy-result {
+  grid-column: 1;
+}
+
+.operator-utility .ai-copilot__question {
+  grid-template-columns: 1fr;
+}
+
+.operator-conclusion,
+.command-feedback,
+.training-hint,
+.alarm-strip,
+.metrics-grid,
+.control-panel {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.training-hint {
+  min-height: 2.7rem;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.2rem 0.6rem;
+  padding: 0.45rem 0.7rem;
+}
+
+.training-hint span {
+  grid-column: auto;
+}
+
+.training-hint p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.command-feedback {
+  min-height: 2.8rem;
+  grid-template-columns: 1.7rem 1fr;
+  align-items: center;
+  padding: 0.4rem 0.65rem;
+}
+
+.command-feedback__icon {
+  width: 1.55rem;
+  height: 1.55rem;
+}
+
+.command-feedback span,
+.command-feedback small {
+  display: none;
+}
+
+.alarm-strip {
+  min-height: 2.1rem;
+  padding: 0.25rem;
+}
+
+.alarm-strip > strong {
+  padding: 0 0.6rem;
+}
+
+.alarm-strip span {
+  padding: 0.25rem 0.45rem;
+  font-size: 0.66rem;
+}
+
+.metrics-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.metric {
+  min-width: 0;
+  gap: 0.1rem 0.35rem;
+  padding: 0.45rem 0.55rem;
+}
+
+.metric__label {
+  min-height: 1.8em;
+  font-size: 0.68rem;
+  line-height: 1.2;
+}
+
+.metric__value {
+  font-size: 1.05rem;
+}
+
+.process-layout {
+  min-height: 12rem;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr) minmax(10rem, 13rem);
+  gap: 0.45rem;
+  margin: 0;
+  overflow: hidden;
+}
+
+.process-map--elou {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.process-map__header {
+  min-width: 0;
+  height: 3.15rem;
+  padding: 0.45rem 0.7rem;
+}
+
+.process-map__header .eyebrow {
+  margin-bottom: 0.1rem;
+}
+
+.process-legend {
+  gap: 0.55rem;
+}
+
+.process-flow {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: calc(100% - 5.2rem);
+  grid-template-columns: minmax(3.5rem, 1fr) minmax(1.2rem, 0.42fr) minmax(3.5rem, 1fr) minmax(1.2rem, 0.42fr) minmax(3.8rem, 1fr) minmax(1.2rem, 0.42fr) minmax(3.8rem, 1fr) minmax(1.2rem, 0.42fr) minmax(3.8rem, 1fr) minmax(1.2rem, 0.42fr) minmax(4rem, 1.1fr);
+  padding: 0.55rem 0.45rem 0.25rem;
+}
+
+.process-node {
+  gap: 0.28rem;
+}
+
+.instrument-tag {
+  font-size: clamp(0.5rem, 0.63vw, 0.62rem);
+}
+
+.process-node > small {
+  font-size: clamp(0.52rem, 0.62vw, 0.62rem);
+}
+
+.equipment,
+.exchanger,
+.desalter,
+.vessel,
+.column {
+  min-width: clamp(3.15rem, 5.1vw, 5rem);
+  min-height: clamp(3.15rem, 7vh, 4.6rem);
+}
+
+.vessel {
+  border-radius: 2rem;
+}
+
+.column {
+  min-height: clamp(6rem, 14vh, 9rem);
+}
+
+.equipment span,
+.equipment strong {
+  font-size: clamp(0.55rem, 0.65vw, 0.7rem);
+}
+
+.process-connector {
+  margin-top: -1rem;
+}
+
+.process-caption {
+  min-width: 0;
+  height: 2.05rem;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.62rem;
+}
+
+@media (max-width: 1400px) {
+  .process-caption,
+  .column-products {
+    display: none;
+  }
+
+  .process-flow {
+    height: calc(100% - 3.15rem);
+  }
+}
+
+.column-products {
+  top: 2.8rem;
+  left: calc(50% + 1.7rem);
+}
+
+.trend-card {
+  min-width: 0;
+  min-height: 0;
+  padding: 0.7rem;
+}
+
+.trend-card svg {
+  max-height: 9rem;
+}
+
+.control-panel {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem 0.7rem;
+  padding: 0.55rem 0.7rem;
+}
+
+.setpoint {
+  gap: 0.2rem 0.4rem;
+  font-size: 0.7rem;
+}
+
+.action-grid {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: nowrap;
+  gap: 0.35rem;
+  overflow-x: auto;
+}
+
+.action-grid > p {
+  display: none;
+}
+
+.action-grid .button {
+  min-height: 2rem;
+  flex: 1 0 auto;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.68rem;
+}
+
+/* Instructor: independent columns instead of a table stretched by the form. */
+.instructor-layout {
+  position: relative;
+  min-height: calc(100dvh - 4rem);
+  height: auto;
+  grid-template-columns: 19rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+  overflow: visible;
+  padding: 0.75rem;
+}
+
+.create-session-card,
+.session-table-card {
+  min-height: 0;
+  height: auto;
+}
+
+.instructor-layout > .report-card {
+  grid-column: 1 / -1;
+}
+
+.create-session-card {
+  gap: 0.7rem;
+  overflow: visible;
+  padding: 0.9rem;
+}
+
+.create-session-card h2,
+.session-table-card h2 {
+  font-size: 1.2rem;
+}
+
+.create-session-card label {
+  gap: 0.3rem;
+}
+
+.create-session-card select {
+  min-height: 2.3rem;
+  padding: 0.55rem 0.65rem;
+}
+
+.scenario-plan {
+  display: block;
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+  background: transparent;
+}
+
+.scenario-plan summary {
+  cursor: pointer;
+  border: 1px solid var(--line);
+  padding: 0.6rem 0.7rem;
+  color: #b9d5df;
+  background: #151b1e;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.scenario-plan[open] {
+  border: 1px solid var(--line);
+  padding: 0 0.7rem 0.7rem;
+  background: #151b1e;
+}
+
+.scenario-plan[open] summary {
+  margin: 0 -0.7rem 0.7rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.session-table-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.session-table-card > header {
+  flex: 0 0 auto;
+  padding: 0.8rem 0.9rem;
+}
+
+.session-table {
+  min-height: 0;
+  overflow: visible;
+}
+
+.session-table article {
+  grid-template-columns: minmax(8rem, 1.2fr) 5rem 6rem 6rem minmax(11rem, auto);
+  gap: 0.6rem;
+  padding: 0.65rem 0.8rem;
+}
+
+/* Methodologist: one task at a time, compact switcher and natural page scrolling. */
+.methodologist-layout--guided {
+  min-height: calc(100dvh - 4rem);
+  height: auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: min-content;
+  align-content: start;
+  gap: 0.7rem;
+  overflow: visible;
+  padding: 0.75rem;
+}
+
+.methodologist-home,
+.methodologist-layout--guided > .workflow-message,
+.methodologist-layout--guided > .methodologist-summary,
+.methodologist-layout--guided > .guided-workbench,
+.methodologist-layout--guided > .report-card {
+  grid-column: 1 / -1;
+}
+
+.methodologist-home {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 1px solid var(--line);
+  padding: 0.65rem 0.8rem;
+  background: #171d20;
+}
+
+.methodologist-home .eyebrow {
+  margin-bottom: 0.1rem;
+}
+
+.methodologist-home h1 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.methodologist-home > div > p:last-child {
+  display: none;
+}
+
+.methodologist-actions {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.methodologist-actions button {
+  display: grid;
+  min-width: 9rem;
+  min-height: 3.4rem;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.1rem 0.45rem;
+  border: 1px solid var(--line);
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+  color: var(--text-soft);
+  background: #11181c;
+}
+
+.methodologist-actions button > span {
+  grid-row: 1 / 3;
+  color: #83a9b8;
+  font: 700 0.75rem "SFMono-Regular", Consolas, monospace;
+}
+
+.methodologist-actions button strong {
+  font-size: 0.7rem;
+}
+
+.methodologist-actions button small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.7rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.methodologist-actions button.active {
+  border-color: #4f7789;
+  color: #fff;
+  background: #223239;
+}
+
+.methodologist-summary {
+  display: grid;
+  grid-template-columns: minmax(13rem, 1fr) minmax(15rem, 0.8fr) minmax(18rem, 1fr);
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.7rem 0.85rem;
+}
+
+.methodologist-summary h2 {
+  font-size: 1rem;
+}
+
+.methodologist-summary > div:first-child > p:last-child {
+  display: none;
+}
+
+.methodologist-kpis > div {
+  padding: 0.45rem 0.6rem;
+}
+
+.methodologist-kpis strong {
+  font-size: 1.05rem;
+}
+
+.learning-profile,
+.methodologist-history {
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+}
+
+.guided-workbench {
+  max-height: none;
+  overflow: visible;
+}
+
+.admin-layout {
+  align-items: start;
+}
+
+.user-directory {
+  max-height: none;
+  overflow: visible;
+}
+
+/* Reserve space so the drawer never hides the setpoint sliders and command
+   buttons sitting underneath it (they were unreachable while open). */
+.operator-utility ~ * {
+  margin-right: min(28.6rem, calc(100% - 4rem));
+}
+
+@media (max-width: 1180px) {
+  .topbar__meta .system-online,
+  .topbar__meta .ai-system {
+    display: none;
+  }
+
+  .console {
+    grid-template-columns: 10.5rem minmax(0, 1fr);
+  }
+
+  .process-layout {
+    grid-template-columns: minmax(0, 1fr) 10.5rem;
+  }
+
+  .process-legend,
+  .process-caption {
+    display: none;
+  }
+
+  .process-flow {
+    height: calc(100% - 3.15rem);
+  }
+
+  .session-table article {
+    grid-template-columns: minmax(7rem, 1fr) 4.5rem 5.2rem 5.5rem minmax(8rem, auto);
+  }
+}
+
+@media (max-width: 900px) {
+  .operator-utility ~ * {
+    margin-right: 0;
+  }
+
+  .topbar {
+    height: 3.6rem;
+    min-height: 3.6rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: 1fr;
+  }
+
+  .topbar__brand span,
+  .topbar__meta > span {
+    display: none;
+  }
+
+  .topbar__workspaces {
+    grid-column: 2;
+    grid-row: 1;
+    width: auto;
+  }
+
+  .console {
+    height: calc(100dvh - 3.6rem);
+    grid-template-columns: 1fr;
+    grid-template-rows: 3.2rem minmax(0, 1fr);
+  }
+
+  .session-rail {
+    display: flex;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 0.35rem 0.5rem;
+  }
+
+  .session-rail > .eyebrow {
+    display: none;
+  }
+
+  .session-rail h3,
+  .session-rail__hint,
+  .session-rail__history,
+  .rail-training-launch label {
+    display: none;
+  }
+
+  .rail-training-launch {
+    display: flex;
+    min-width: 16rem;
+    margin: 0 0.4rem 0 0;
+  }
+
+  .rail-training-launch select {
+    min-width: 9rem;
+  }
+
+  .session {
+    min-width: 7rem;
+    margin: 0 0.3rem 0 0;
+    padding: 0.3rem 0.5rem;
+  }
+
+  .hmi {
+    padding: 0.55rem;
+  }
+
+  .metrics-grid {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(8.5rem, 1fr);
+    grid-auto-flow: column;
+    overflow-x: auto;
+    padding-bottom: 0.2rem;
+  }
+
+  .metric:nth-child(n + 4) {
+    display: grid;
+  }
+
+  .trend-card {
+    display: none;
+  }
+
+  .process-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .instructor-layout {
+    min-height: calc(100dvh - 3.6rem);
+    height: auto;
+    grid-template-columns: 17rem minmax(0, 1fr);
+    padding: 0.55rem;
+  }
+
+  .session-table article {
+    grid-template-columns: minmax(8rem, 1fr) auto;
+  }
+
+  .session-table article > div:nth-child(2),
+  .session-table article > div:nth-child(3) {
+    display: none;
+  }
+
+  .session-table article > .status-pill,
+  .session-table article > .row-actions {
+    grid-column: 2;
+  }
+
+  .methodologist-layout--guided {
+    min-height: calc(100dvh - 3.6rem);
+    height: auto;
+  }
+
+  .methodologist-home {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .methodologist-home > div {
+    display: none;
+  }
+
+  .methodologist-actions button {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .methodologist-actions button small {
+    display: none;
+  }
+
+  .methodologist-summary {
+    grid-template-columns: minmax(12rem, 1fr) minmax(15rem, 1fr);
+  }
+
+  .methodologist-summary > div:first-child {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .topbar {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .topbar__brand > div:last-child {
+    display: none;
+  }
+
+  .topbar__workspaces {
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .topbar__workspaces::-webkit-scrollbar {
+    display: none;
+  }
+
+  .topbar__meta {
+    min-width: 0;
+  }
+
+  .hmi__header {
+    height: auto;
+    min-height: 0;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .hmi__header > div:first-child {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .hmi__header h2 {
+    max-width: 100%;
+    font-size: 0.88rem;
+  }
+
+  .hmi__badges {
+    width: 100%;
+    min-width: 0;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 0.15rem;
+    scrollbar-width: none;
+  }
+
+  .hmi__badges::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mode-pill,
+  .status-pill {
+    display: inline-flex;
+    padding: 0.25rem 0.35rem;
+    font-size: 0.68rem;
+  }
+
+  .connection-state {
+    display: none;
+  }
+
+  .control-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .action-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+
+  .action-grid .button {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .instructor-layout {
+    height: auto;
+    min-height: calc(100dvh - 3.6rem);
+    grid-template-columns: 1fr;
+    overflow: auto;
+  }
+
+  .create-session-card,
+  .session-table-card {
+    min-width: 0;
+    height: auto;
+    max-height: none;
+  }
+
+  .session-table-card > header,
+  .user-directory-card > header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+  }
+
+  .session-header-actions,
+  .directory-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .session-table article {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 0.6rem;
+    padding: 0.8rem;
+  }
+
+  .session-table article > div:first-child,
+  .session-table article > .status-pill,
+  .session-table article > .row-actions {
+    grid-column: 1;
+  }
+
+  .session-table article > .status-pill {
+    justify-self: start;
+  }
+
+  .session-table article > .row-actions {
+    justify-content: flex-start;
+  }
+
+  .methodologist-layout--guided {
+    grid-template-columns: 1fr;
+    min-width: 0;
+  }
+
+  .methodologist-home,
+  .guided-workbench,
+  .guided-form,
+  .guided-form > *,
+  .methodologist-summary,
+  .learning-profile,
+  .methodologist-history {
+    min-width: 0;
+  }
+
+  .guided-workbench {
+    padding: 0.85rem;
+  }
+
+  .guided-workbench > header,
+  .guided-form__action {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .workflow-counter {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .workflow-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .guided-form {
+    padding: 0.85rem;
+  }
+
+  .guided-form__action .button {
+    width: 100%;
+  }
+
+  .admin-layout {
+    min-width: 0;
+    padding: 0.75rem;
+  }
+
+  .admin-create-card,
+  .user-directory-card,
+  .role-picker,
+  .user-directory article {
+    min-width: 0;
+  }
+
+  .role-picker {
+    grid-template-columns: 1fr;
+  }
+
+  .user-directory article {
+    padding: 0.8rem;
+  }
+
+  .learning-profile,
+  .methodologist-history {
+    max-height: none;
+  }
+}

@@ -1,0 +1,184 @@
+name: oilcode-ktk
+
+services:
+  postgres:
+    image: postgres:17.5-alpine
+    environment:
+      POSTGRES_DB: oilcode
+      POSTGRES_USER: oilcode
+      POSTGRES_PASSWORD: oilcode-dev
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U oilcode -d oilcode"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:8.0.3-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  sim-engine:
+    build:
+      context: backend
+      args:
+        APP_MODULE: oilcode.sim_app:app
+    image: oilcode/sim-engine:dev
+    environment:
+      APP_MODULE: oilcode.sim_app:app
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  assessor:
+    build:
+      context: backend
+      args:
+        APP_MODULE: oilcode.assessor_app:app
+    image: oilcode/assessor:dev
+    environment:
+      APP_MODULE: oilcode.assessor_app:app
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  ai-orchestrator:
+    image: oilcode/api:dev
+    environment:
+      APP_MODULE: oilcode.ai_app:app
+      APP_ENV: development
+      LLM_GATEWAY_URL: ${LLM_GATEWAY_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL_ALIAS: ${LLM_MODEL_ALIAS:-explanation-small}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  oilcode-api:
+    build:
+      context: backend
+      args:
+        APP_MODULE: oilcode.api_app:app
+    image: oilcode/api:dev
+    environment:
+      APP_MODULE: oilcode.api_app:app
+      APP_ENV: development
+      AUTH_MODE: ${AUTH_MODE:-local}
+      DATABASE_URL: postgresql://oilcode:oilcode-dev@postgres:5432/oilcode
+      REDIS_URL: redis://redis:6379/0
+      SIM_ENGINE_URL: http://sim-engine:8000
+      ASSESSOR_URL: http://assessor:8000
+      AI_ORCHESTRATOR_URL: http://ai-orchestrator:8000
+      JWT_SECRET: local-development-secret-change-before-production
+      KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER:-}
+      KEYCLOAK_AUDIENCE: ${KEYCLOAK_AUDIENCE:-oilcode-api}
+      KEYCLOAK_ROLES_CLIENT_ID: ${KEYCLOAK_ROLES_CLIENT_ID:-oilcode-api}
+      KEYCLOAK_ADMIN_URL: ${KEYCLOAK_ADMIN_URL:-}
+      KEYCLOAK_ADMIN_REALM: ${KEYCLOAK_ADMIN_REALM:-}
+      KEYCLOAK_ADMIN_CLIENT_ID: ${KEYCLOAK_ADMIN_CLIENT_ID:-}
+      KEYCLOAK_ADMIN_CLIENT_SECRET: ${KEYCLOAK_ADMIN_CLIENT_SECRET:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      sim-engine:
+        condition: service_healthy
+      assessor:
+        condition: service_healthy
+      ai-orchestrator:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/readyz')",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  session-orchestrator:
+    image: oilcode/api:dev
+    environment:
+      APP_MODULE: oilcode.orchestrator_app:app
+      APP_ENV: development
+      DATABASE_URL: postgresql://oilcode:oilcode-dev@postgres:5432/oilcode
+      REDIS_URL: redis://redis:6379/0
+      SIM_ENGINE_URL: http://sim-engine:8000
+      ASSESSOR_URL: http://assessor:8000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      sim-engine:
+        condition: service_healthy
+      assessor:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/readyz')",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build:
+      context: web
+    image: oilcode/web:dev
+    ports:
+      - "8080:8080"
+    depends_on:
+      oilcode-api:
+        condition: service_healthy
+      session-orchestrator:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:
+  redis-data:

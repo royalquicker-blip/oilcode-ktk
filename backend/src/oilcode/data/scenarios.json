@@ -1,0 +1,279 @@
+[
+  {
+    "id": "NRM-01",
+    "title": "Штатный пуск блока ЭЛОУ",
+    "kind": "normal",
+    "description": "Проверка готовности, запуск подачи сырья и вывод электродегидратора на режим.",
+    "initial_overrides": {"feed_flow_m3_h": 0, "feed_pump_running": false, "desalter_voltage_pct": 0},
+    "disturbances": [],
+    "expected_actions": [
+      {"action": "verify_instrument", "max_delay_s": 60, "competency": "diagnostics", "rationale": "До пуска необходимо подтвердить исправность КИП и защит."},
+      {"action": "start_backup_pump", "max_delay_s": 120, "competency": "process_control", "rationale": "Подачу начинают только после проверки готовности насосного контура."},
+      {"action": "set_feed", "max_delay_s": 180, "competency": "process_control", "direction": "increase", "min_value": 600, "max_value": 1100, "rationale": "Расход повышается ступенчато с контролем уровней."},
+      {"action": "set_wash_water", "max_delay_s": 220, "competency": "quality", "min_value": 5, "max_value": 8, "rationale": "Промывная вода вводится после стабилизации подачи."},
+      {"action": "set_demulsifier", "max_delay_s": 240, "competency": "quality", "min_value": 90, "max_value": 130, "rationale": "Дозирование должно соответствовать расходу и качеству сырья."}
+    ],
+    "forbidden_actions": ["emergency_shutdown"],
+    "success_conditions": {"elou_out_salt_mg_l": 5, "elou_out_water_pct": 0.15},
+    "source_ref": "ФТ-01, ФТ-08, ФТ-09, ФТ-50",
+    "tags": ["ЭЛОУ", "пуск", "качество"]
+  },
+  {
+    "id": "NRM-02",
+    "title": "Штатный останов установки",
+    "kind": "normal",
+    "description": "Плановое снижение нагрузки и безопасный останов печи и сырьевого насоса.",
+    "initial_overrides": {},
+    "disturbances": [],
+    "expected_actions": [
+      {"action": "notify_instructor", "max_delay_s": 30, "competency": "communication", "rationale": "Останов согласуется со смежными блоками и руководителем смены."},
+      {"action": "set_feed", "max_delay_s": 90, "competency": "process_control", "direction": "decrease", "max_value": 600, "rationale": "Сырьевую нагрузку снижают плавно."},
+      {"action": "set_furnace_fuel", "max_delay_s": 120, "competency": "process_control", "direction": "decrease", "max_value": 40, "rationale": "Тепловая нагрузка должна следовать за расходом сырья."},
+      {"action": "trip_furnace", "max_delay_s": 180, "competency": "safety", "rationale": "Печь останавливают штатной последовательностью."},
+      {"action": "stop_feed_pump", "max_delay_s": 220, "competency": "safety", "rationale": "Насос останавливают после разгрузки технологического контура."}
+    ],
+    "forbidden_actions": ["emergency_shutdown"],
+    "success_conditions": {"furnace_trip": true},
+    "source_ref": "ФТ-30, ФТ-50",
+    "tags": ["останов", "печь", "насос"]
+  },
+  {
+    "id": "NRM-03",
+    "title": "Переключение на резервный сырьевой насос",
+    "kind": "normal",
+    "description": "Плановое переключение рабочего насоса без потери подачи сырья.",
+    "initial_overrides": {},
+    "disturbances": [],
+    "expected_actions": [
+      {"action": "verify_instrument", "max_delay_s": 45, "competency": "diagnostics", "rationale": "Нужно проверить давление, ток и готовность резерва."},
+      {"action": "request_field_check", "max_delay_s": 75, "competency": "communication", "rationale": "Полевой оператор подтверждает схему арматуры."},
+      {"action": "start_backup_pump", "max_delay_s": 120, "competency": "process_control", "rationale": "Резерв запускают до отключения рабочего насоса."},
+      {"action": "stop_feed_pump", "max_delay_s": 160, "competency": "process_control", "rationale": "Рабочий насос отключают после подтверждения устойчивой подачи."}
+    ],
+    "forbidden_actions": ["emergency_shutdown", "trip_furnace"],
+    "success_conditions": {"backup_pump_running": true},
+    "source_ref": "ФТ-04, ФТ-24",
+    "tags": ["насос", "резервирование"]
+  },
+  {
+    "id": "NRM-04",
+    "title": "Корректировка режима обессоливания",
+    "kind": "normal",
+    "description": "Плановая адаптация расхода промывной воды и деэмульгатора к сырью.",
+    "initial_overrides": {"elou_out_water_pct": 0.14, "elou_out_salt_mg_l": 4.5},
+    "disturbances": [],
+    "expected_actions": [
+      {"action": "request_laboratory_sample", "max_delay_s": 60, "competency": "quality", "rationale": "Онлайн-показания необходимо сопоставить с лабораторией."},
+      {"action": "set_wash_water", "max_delay_s": 100, "competency": "quality", "min_value": 5, "max_value": 8, "rationale": "Расход воды корректируется малыми шагами."},
+      {"action": "set_demulsifier", "max_delay_s": 130, "competency": "quality", "min_value": 90, "max_value": 130, "rationale": "Дозирование изменяется с контролем результата."},
+      {"action": "acknowledge_alarm", "max_delay_s": 180, "competency": "process_control", "rationale": "Сигнал закрывают после устойчивой нормализации."}
+    ],
+    "forbidden_actions": ["emergency_shutdown"],
+    "success_conditions": {"elou_out_salt_mg_l": 5, "elou_out_water_pct": 0.15},
+    "source_ref": "Сценарий 1, ФТ-09",
+    "tags": ["ЭЛОУ", "лаборатория", "качество"]
+  },
+  {
+    "id": "NRM-05",
+    "title": "Подготовка теплообменника к ремонту",
+    "kind": "normal",
+    "description": "Изоляция, LOTO, газоанализ и оформление допуска перед вскрытием.",
+    "initial_overrides": {},
+    "disturbances": [],
+    "expected_actions": [
+      {"action": "notify_instructor", "max_delay_s": 30, "competency": "communication", "rationale": "Работы согласуются с ответственным руководителем."},
+      {"action": "apply_loto", "max_delay_s": 90, "competency": "safety", "rationale": "Все источники энергии должны быть изолированы."},
+      {"action": "perform_gas_test", "max_delay_s": 150, "competency": "safety", "rationale": "Газоанализ выполняется до первого вскрытия."},
+      {"action": "close_work_permit", "max_delay_s": 300, "competency": "documentation", "rationale": "После работ фиксируют возврат схемы и закрывают наряд."}
+    ],
+    "forbidden_actions": ["set_feed", "start_backup_pump"],
+    "success_conditions": {},
+    "source_ref": "Сценарий 4, ФТ-51",
+    "tags": ["ремонт", "LOTO", "газоанализ"]
+  },
+  {
+    "id": "EMR-01",
+    "title": "Нарушение режима обессоливания",
+    "kind": "emergency",
+    "description": "Рост воды в сырье и потеря фактической подачи деэмульгатора.",
+    "initial_overrides": {},
+    "disturbances": [
+      {"at_s": 10, "type": "feed_water_increase", "magnitude": 0.25},
+      {"at_s": 20, "type": "demulsifier_loss", "magnitude": 5}
+    ],
+    "expected_actions": [
+      {"action": "acknowledge_alarm", "max_delay_s": 45, "competency": "diagnostics", "rationale": "Оператор должен подтвердить обнаружение тенденции."},
+      {"action": "request_laboratory_sample", "max_delay_s": 75, "competency": "quality", "rationale": "Рост солей подтверждается независимым анализом."},
+      {"action": "request_field_check", "max_delay_s": 100, "competency": "communication", "rationale": "Необходимо проверить дозировочный узел безопасным способом."},
+      {"action": "set_demulsifier", "max_delay_s": 140, "competency": "process_control", "min_value": 80, "max_value": 130, "rationale": "Дозирование восстанавливают постепенно."},
+      {"action": "set_wash_water", "max_delay_s": 170, "competency": "process_control", "min_value": 5, "max_value": 8, "rationale": "Водный режим оптимизируется без резкого изменения баланса."}
+    ],
+    "forbidden_actions": ["emergency_shutdown"],
+    "success_conditions": {"elou_out_salt_mg_l": 5, "elou_out_water_pct": 0.15},
+    "source_ref": "TKT Scenario 1; ФТ-07, ФТ-09",
+    "tags": ["ЭЛОУ", "соли", "вода"]
+  },
+  {
+    "id": "EMR-02",
+    "title": "Прекращение подачи сырья",
+    "kind": "emergency",
+    "description": "Отказ рабочего сырьевого насоса с угрозой прогара печного змеевика.",
+    "initial_overrides": {},
+    "disturbances": [{"at_s": 10, "type": "feed_loss"}],
+    "expected_actions": [
+      {"action": "acknowledge_alarm", "max_delay_s": 25, "competency": "diagnostics", "rationale": "Потерю подачи нужно распознать немедленно."},
+      {"action": "start_backup_pump", "max_delay_s": 50, "competency": "process_control", "rationale": "Резервный насос восстанавливает расход."},
+      {"action": "set_furnace_fuel", "max_delay_s": 65, "competency": "safety", "direction": "decrease", "max_value": 40, "rationale": "Тепловая нагрузка снижается синхронно с расходом."},
+      {"action": "trip_furnace", "max_delay_s": 90, "competency": "safety", "rationale": "При невосстановленном расходе печь должна быть остановлена."}
+    ],
+    "forbidden_actions": ["set_furnace_fuel:increase"],
+    "success_conditions": {"backup_pump_running": true},
+    "source_ref": "Аварийный сценарий 1, п. 7.9–7.10",
+    "tags": ["насос", "печь", "прогар"]
+  },
+  {
+    "id": "EMR-03",
+    "title": "Прекращение подачи пара",
+    "kind": "emergency",
+    "description": "Потеря пара с нарушением отпарки и риском погасания форсунок.",
+    "initial_overrides": {},
+    "disturbances": [{"at_s": 10, "type": "steam_loss", "magnitude": 0}],
+    "expected_actions": [
+      {"action": "acknowledge_alarm", "max_delay_s": 25, "competency": "diagnostics", "rationale": "Потеря пара должна быть подтверждена по нескольким параметрам."},
+      {"action": "notify_instructor", "max_delay_s": 45, "competency": "communication", "rationale": "Нужно уведомить смену и смежные установки."},
+      {"action": "set_feed", "max_delay_s": 70, "competency": "process_control", "direction": "decrease", "max_value": 700, "rationale": "Нагрузка снижается до устойчивого режима."},
+      {"action": "set_furnace_fuel", "max_delay_s": 90, "competency": "safety", "direction": "decrease", "max_value": 40, "rationale": "Тепловой режим корректируется без накопления топлива."}
+    ],
+    "forbidden_actions": ["set_furnace_fuel:increase"],
+    "success_conditions": {},
+    "source_ref": "Аварийный сценарий 2, п. 7.9–7.10",
+    "tags": ["пар", "печь"]
+  },
+  {
+    "id": "EMR-04",
+    "title": "Отключение электроэнергии",
+    "kind": "emergency",
+    "description": "Потеря питания насосов и исполнительных механизмов.",
+    "initial_overrides": {},
+    "disturbances": [{"at_s": 10, "type": "power_loss"}],
+    "expected_actions": [
+      {"action": "acknowledge_alarm", "max_delay_s": 20, "competency": "diagnostics", "rationale": "Оператор подтверждает масштаб отключения."},
+      {"action": "trip_furnace", "max_delay_s": 40, "competency": "safety", "rationale": "Печи переводятся в безопасное состояние."},
+      {"action": "emergency_shutdown", "max_delay_s": 60, "competency": "safety", "rationale": "При полном обесточивании выполняется регламентный аварийный останов."},
+      {"action": "notify_instructor", "max_delay_s": 75, "competency": "communication", "rationale": "Информируются ответственные и смежные блоки."}
+    ],
+    "forbidden_actions": ["start_backup_pump"],
+    "success_conditions": {"emergency_shutdown": true},
+    "source_ref": "Аварийный сценарий 3, п. 7.9–7.10",
+    "tags": ["электроэнергия", "ESD"]
+  },
+  {
+    "id": "EMR-05",
+    "title": "Прекращение охлаждающей воды",
+    "kind": "emergency",
+    "description": "Падение охлаждения конденсаторов и рост давления колонны.",
+    "initial_overrides": {},
+    "disturbances": [{"at_s": 10, "type": "cooling_loss", "magnitude": 5}],
+    "expected_actions": [
+      {"action": "acknowledge_alarm", "max_delay_s": 30, "competency": "diagnostics", "rationale": "Рост температуры и давления нужно локализовать."},
+      {"action": "request_field_check", "max_delay_s": 55, "competency": "communication", "rationale": "Проверяются насосы и схема охлаждения."},
+      {"action": "set_feed", "max_delay_s": 80, "competency": "process_control", "direction": "decrease", "max_value": 700, "rationale": "Снижение нагрузки ограничивает рост давления."},
+      {"action": "set_furnace_fuel", "max_delay_s": 100, "competency": "safety", "direction": "decrease", "max_value": 40, "rationale": "Уменьшается теплоподвод в колонну."}
+    ],
+    "forbidden_actions": ["set_feed:increase"],
+    "success_conditions": {"column_pressure_bar": 4.5},
+    "source_ref": "Аварийный сценарий 4, п. 7.9–7.10",
+    "tags": ["охлаждение", "колонна", "давление"]
+  },
+  {
+    "id": "EMR-06",
+    "title": "Прекращение воздуха КИП",
+    "kind": "emergency",
+    "description": "Потеря управляющего воздуха и переход клапанов в безопасные положения.",
+    "initial_overrides": {},
+    "disturbances": [{"at_s": 10, "type": "instrument_air_loss", "magnitude": 0}],
+    "expected_actions": [
+      {"action": "acknowledge_alarm", "max_delay_s": 20, "competency": "diagnostics", "rationale": "Потеря воздуха определяется по группе клапанов."},
+      {"action": "notify_instructor", "max_delay_s": 40, "competency": "communication", "rationale": "Необходимо предупредить смежные посты."},
+      {"action": "set_feed", "max_delay_s": 65, "competency": "process_control", "direction": "decrease", "max_value": 600, "rationale": "Установка переводится на безопасную нагрузку."},
+      {"action": "emergency_shutdown", "max_delay_s": 100, "competency": "safety", "rationale": "При неуправляемом развитии выполняется аварийный останов."}
+    ],
+    "forbidden_actions": [],
+    "success_conditions": {},
+    "source_ref": "Аварийный сценарий 5, п. 7.9–7.10",
+    "tags": ["КИП", "арматура"]
+  },
+  {
+    "id": "EMR-07",
+    "title": "Перегрев и прогар змеевика печи",
+    "kind": "emergency",
+    "description": "Рост температуры стенки при недостаточном расходе сырья.",
+    "initial_overrides": {},
+    "disturbances": [{"at_s": 10, "type": "furnace_coil_overheat", "magnitude": 45}],
+    "expected_actions": [
+      {"action": "acknowledge_alarm", "max_delay_s": 15, "competency": "diagnostics", "rationale": "Перегрев требует немедленной реакции."},
+      {"action": "set_furnace_fuel", "max_delay_s": 30, "competency": "safety", "direction": "decrease", "max_value": 30, "rationale": "Сначала снижается тепловая нагрузка."},
+      {"action": "trip_furnace", "max_delay_s": 50, "competency": "safety", "rationale": "При продолжающемся росте печь останавливают."},
+      {"action": "notify_instructor", "max_delay_s": 65, "competency": "communication", "rationale": "Запускается аварийное реагирование."}
+    ],
+    "forbidden_actions": ["set_furnace_fuel:increase"],
+    "success_conditions": {"furnace_trip": true},
+    "source_ref": "Аварийный сценарий 6; сценарий 3",
+    "tags": ["печь", "прогар", "пожар"]
+  },
+  {
+    "id": "EMR-08",
+    "title": "Утечка через уплотнение насоса",
+    "kind": "emergency",
+    "description": "Рост загазованности у насоса и риск воспламенения.",
+    "initial_overrides": {},
+    "disturbances": [{"at_s": 10, "type": "pump_seal_leak"}],
+    "expected_actions": [
+      {"action": "acknowledge_alarm", "max_delay_s": 15, "competency": "diagnostics", "rationale": "Сигнал LEL требует немедленной локализации."},
+      {"action": "stop_feed_pump", "max_delay_s": 35, "competency": "safety", "rationale": "Поврежденный насос останавливается."},
+      {"action": "start_backup_pump", "max_delay_s": 55, "competency": "process_control", "rationale": "Подача восстанавливается резервным агрегатом при безопасной схеме."},
+      {"action": "request_field_check", "max_delay_s": 80, "competency": "communication", "rationale": "Осмотр проводится с нужными СИЗ и газоанализом."}
+    ],
+    "forbidden_actions": ["start_backup_pump:before_stop"],
+    "success_conditions": {"backup_pump_running": true},
+    "source_ref": "Аварийный сценарий 7, п. 7.9–7.10",
+    "tags": ["насос", "утечка", "LEL"]
+  },
+  {
+    "id": "EMR-09",
+    "title": "Отказ вентиляции операторной",
+    "kind": "emergency",
+    "description": "Остановка вентиляции с угрозой образования взрывоопасной смеси.",
+    "initial_overrides": {},
+    "disturbances": [{"at_s": 10, "type": "ventilation_failure"}],
+    "expected_actions": [
+      {"action": "acknowledge_alarm", "max_delay_s": 20, "competency": "diagnostics", "rationale": "Отказ вентиляции подтверждается по состоянию агрегатов."},
+      {"action": "start_ventilation", "max_delay_s": 40, "competency": "process_control", "rationale": "Включается аварийная вытяжка или резерв."},
+      {"action": "notify_instructor", "max_delay_s": 55, "competency": "communication", "rationale": "Персонал предупреждается об ограничениях доступа."},
+      {"action": "perform_gas_test", "max_delay_s": 80, "competency": "safety", "rationale": "Возврат к работе допускается после контроля атмосферы."}
+    ],
+    "forbidden_actions": [],
+    "success_conditions": {"ventilation_running": true},
+    "source_ref": "Аварийный сценарий 8; ФТ-10",
+    "tags": ["вентиляция", "газоанализ"]
+  },
+  {
+    "id": "EMR-10",
+    "title": "Прорыв воды в атмосферную колонну",
+    "kind": "emergency",
+    "description": "Высокий уровень воды вызывает рост давления и угрозу выброса через ПК.",
+    "initial_overrides": {"interface_level_pct": 75},
+    "disturbances": [{"at_s": 10, "type": "column_water_breakthrough", "magnitude": 1.5}],
+    "expected_actions": [
+      {"action": "acknowledge_alarm", "max_delay_s": 15, "competency": "diagnostics", "rationale": "Рост давления и уровня должен быть распознан как связанное событие."},
+      {"action": "set_feed", "max_delay_s": 35, "competency": "process_control", "direction": "decrease", "max_value": 500, "rationale": "Подача сырья снижается."},
+      {"action": "set_furnace_fuel", "max_delay_s": 50, "competency": "safety", "direction": "decrease", "max_value": 30, "rationale": "Уменьшается испарение и нагрузка колонны."},
+      {"action": "emergency_shutdown", "max_delay_s": 80, "competency": "safety", "rationale": "При продолжающемся росте выполняется аварийный останов."},
+      {"action": "notify_instructor", "max_delay_s": 90, "competency": "communication", "rationale": "Организуется реагирование и контроль смежных блоков."}
+    ],
+    "forbidden_actions": ["set_feed:increase"],
+    "success_conditions": {"emergency_shutdown": true},
+    "source_ref": "Аварийный сценарий 10, п. 7.9–7.10",
+    "tags": ["колонна", "вода", "давление", "ПК"]
+  }
+]
